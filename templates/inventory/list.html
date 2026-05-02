@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}الأصناف{% endblock %}
+{% block page_title %}الأصناف والمخزون{% endblock %}
+{% block page_subtitle %}إدارة أرقام الأصناف والكميات ووحدات القياس{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث باسم الصنف أو رقمه">
+                <select class="form-control" name="stock">
+                    <option value="">كل المخزون</option>
+                    <option value="empty" {% if request.GET.stock == 'empty' %}selected{% endif %}>غير متاح</option>
+                </select>
+                <button class="btn btn-primary" type="submit">تصفية</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'inventory:create' %}">إضافة صنف</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>ID</th><th>رقم الصنف</th><th>الصنف</th><th>الكمية</th><th>وحدة القياس</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.pk }}</td>
+                            <td>{{ item.item_number }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.display_quantity }}</td>
+                            <td>{{ item.get_quantity_unit_display }}</td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'inventory:detail' item.pk %}">تفاصيل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'inventory:update' item.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'reports:item-movement' item.pk %}">حركة الصنف</a>
+                                <a class="btn btn-danger btn-sm" href="{% url 'inventory:delete' item.pk %}">حذف</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد أصناف مسجلة.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

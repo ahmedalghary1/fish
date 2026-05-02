@@ -1,0 +1,46 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}الأدوار والصلاحيات{% endblock %}
+{% block page_title %}الأدوار والصلاحيات{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <span>الأدوار</span>
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث باسم الدور">
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
+            <a href="{% url 'admin_panel:role-create' %}" class="btn btn-primary">إضافة دور</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>اسم الدور</th>
+                        <th>عدد المستخدمين</th>
+                        <th>عدد الصلاحيات</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                        <tr>
+                            <td>{{ role.name }}</td>
+                            <td>{{ role.user_count }}</td>
+                            <td>{{ role.permissions.count }}</td>
+                            <td class="table-actions">
+                                <a href="{% url 'admin_panel:role-edit' role.pk %}" class="btn btn-light btn-sm">تعديل الصلاحيات</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4"><div class="empty-inline">لا توجد أدوار مطابقة.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

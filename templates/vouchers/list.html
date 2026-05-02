@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}السندات{% endblock %}
+{% block page_title %}السندات المالية{% endblock %}
+{% block page_subtitle %}شاشة موحدة للقبض والصرف والمصروفات{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-5">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث برقم السند أو الطرف أو الهاتف">
+                <select class="form-control" name="voucher_type">
+                    <option value="">كل السندات</option>
+                    <option value="receipt" {% if request.GET.voucher_type == 'receipt' %}selected{% endif %}>قبض</option>
+                    <option value="payment" {% if request.GET.voucher_type == 'payment' %}selected{% endif %}>صرف</option>
+                </select>
+                <select class="form-control" name="party_type">
+                    <option value="">كل الأطراف</option>
+                    <option value="supplier" {% if request.GET.party_type == 'supplier' %}selected{% endif %}>مورد</option>
+                    <option value="customer" {% if request.GET.party_type == 'customer' %}selected{% endif %}>عميل</option>
+                    <option value="owner" {% if request.GET.party_type == 'owner' %}selected{% endif %}>مالك</option>
+                    <option value="expense" {% if request.GET.party_type == 'expense' %}selected{% endif %}>مصروف</option>
+                </select>
+                <input class="form-control" type="date" name="date_from" value="{{ request.GET.date_from }}">
+                <input class="form-control" type="date" name="date_to" value="{{ request.GET.date_to }}">
+                <button class="btn btn-primary" type="submit">تصفية</button>
+            </form>
+            <div class="inline-actions">
+                <a class="btn btn-primary" href="{% url 'vouchers:create' %}">إنشاء سند مالي</a>
+                <a class="btn btn-light" href="{% url 'vouchers:baksha-create' %}">إنشاء سند بكش</a>
+                <a class="btn btn-light" href="{% url 'vouchers:baksha-list' %}">سندات البكش</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>رقم السند</th><th>التاريخ</th><th>النوع</th><th>ID الطرف</th><th>الطرف</th><th>الهاتف</th><th>المبلغ</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                    {% for voucher in vouchers %}
+                        <tr>
+                            <td>{{ voucher.voucher_number }}</td>
+                            <td>{{ voucher.date|date:"Y-m-d" }}</td>
+                            <td>{{ voucher.get_voucher_type_display }}</td>
+                            <td>{{ voucher.party_identifier|default:"-" }}</td>
+                            <td>{{ voucher.party_name }}</td>
+                            <td>{{ voucher.party_phone|default:"-" }}</td>
+                            <td>{{ voucher.amount }}</td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'vouchers:detail' voucher.pk %}">تفاصيل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'vouchers:update' voucher.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'vouchers:print' voucher.pk %}">طباعة / PDF</a>
+                                <form method="post" action="{% url 'vouchers:delete' voucher.pk %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button class="btn btn-danger btn-sm" type="submit" data-confirm="هل تريد حذف هذا السند؟">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8"><div class="empty-inline">لا توجد سندات مسجلة.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

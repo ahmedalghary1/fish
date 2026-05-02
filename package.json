@@ -1,0 +1,16 @@
+{
+  "name": "fishflow-desktop",
+  "version": "1.0.0",
+  "description": "Fish Accounting System as a Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "dependencies": {
+    "electron": "^25.0.0"
+  },
+  "devDependencies": {},
+  "author": "",
+  "license": "ISC"
+}

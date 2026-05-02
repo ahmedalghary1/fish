@@ -1,0 +1,114 @@
+{% load static core_tags %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}لوحة الأدمن | {{ APP_DISPLAY_NAME }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-panel-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-brand">
+                <div class="admin-brand-logo">
+                    {% if SYSTEM_SETTINGS and SYSTEM_SETTINGS.logo %}
+                        <img src="{{ SYSTEM_SETTINGS.logo.url }}" alt="{{ APP_DISPLAY_NAME }}">
+                    {% else %}
+                        <span>إ</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1>{{ APP_DISPLAY_NAME }}</h1>
+                    <p>لوحة الأدمن المخصصة</p>
+                </div>
+            </div>
+
+            <nav class="admin-nav">
+                <a href="{% url 'admin_panel:dashboard' %}" class="{% if request.path == '/admin-panel/' %}is-active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>الرئيسية</span>
+                </a>
+                <a href="{% url 'admin_panel:users' %}" class="{% is_active '/admin-panel/users/' %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>إدارة المستخدمين</span>
+                </a>
+                <a href="{% url 'admin_panel:roles' %}" class="{% is_active '/admin-panel/roles/' %}">
+                    <i class="bi bi-shield-check"></i>
+                    <span>الأدوار والصلاحيات</span>
+                </a>
+                <a href="{% url 'admin_panel:settings' %}" class="{% is_active '/admin-panel/settings/' %}">
+                    <i class="bi bi-gear-wide-connected"></i>
+                    <span>الإعدادات العامة</span>
+                </a>
+                <a href="{% url 'admin_panel:activity-log' %}" class="{% is_active '/admin-panel/activity-log/' %}">
+                    <i class="bi bi-activity"></i>
+                    <span>سجل النشاط</span>
+                </a>
+                <a href="{% url 'admin_panel:backups' %}" class="{% is_active '/admin-panel/backups/' %}">
+                    <i class="bi bi-cloud-arrow-down"></i>
+                    <span>النسخ الاحتياطي</span>
+                </a>
+                <a href="{% url 'admin_panel:profile' %}" class="{% is_active '/admin-panel/profile/' %}">
+                    <i class="bi bi-person-circle"></i>
+                    <span>الملف الشخصي</span>
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <a href="{% url 'dashboard:home' %}" class="btn btn-light btn-block">العودة للنظام</a>
+                {% if request.user.is_superuser %}
+                    <a href="/admin/" class="admin-mini-link">فتح Django Admin</a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <div class="admin-content">
+            <header class="admin-topbar">
+                <div class="admin-topbar-main">
+                    <button type="button" class="icon-button" id="adminSidebarToggle" aria-label="فتح أو إغلاق قائمة الأدمن" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <strong>{% block page_title %}لوحة الأدمن{% endblock %}</strong>
+                        <p class="muted-text">{% block page_subtitle %}إدارة مركزية حديثة للنظام والمستخدمين والصلاحيات{% endblock %}</p>
+                    </div>
+                </div>
+                <div class="admin-topbar-side">
+                    <div class="user-chip">
+                        <span class="user-avatar">{{ request.user.first_name|default:request.user.username|slice:":1" }}</span>
+                        <span>
+                            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                            <small>{{ request.user.get_role_display }}</small>
+                        </span>
+                    </div>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="ghost-button ghost-button-light">تسجيل الخروج</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="admin-main">
+                <div class="admin-breadcrumbs">
+                    {% block breadcrumbs %}
+                        <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+                    {% endblock %}
+                </div>
+                {% include 'partials/messages.html' %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/admin.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}إدارة المستخدمين{% endblock %}
+{% block page_title %}إدارة المستخدمين{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <span>المستخدمون</span>
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-4">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث بالمستخدم أو الاسم أو البريد">
+                <select class="form-control" name="role">
+                    <option value="">كل الأدوار</option>
+                    {% for role_value, role_label in roles %}
+                        <option value="{{ role_value }}" {% if request.GET.role == role_value %}selected{% endif %}>{{ role_label }}</option>
+                    {% endfor %}
+                </select>
+                <select class="form-control" name="status">
+                    <option value="">كل الحالات</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>نشط</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>غير نشط</option>
+                </select>
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
+            <a href="{% url 'admin_panel:user-create' %}" class="btn btn-primary">إضافة مستخدم</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>المستخدم</th>
+                        <th>الاسم</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                        <th>مجموعات</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user_obj in users %}
+                        <tr>
+                            <td>{{ user_obj.username }}</td>
+                            <td>{{ user_obj.get_full_name|default:'-' }}</td>
+                            <td>{{ user_obj.get_role_display }}</td>
+                            <td><span class="status-pill {% if not user_obj.is_active %}inactive{% endif %}">{% if user_obj.is_active %}نشط{% else %}معطل{% endif %}</span></td>
+                            <td>
+                                {% for group in user_obj.groups.all %}
+                                    <span class="admin-badge">{{ group.name }}</span>
+                                {% empty %}
+                                    <span class="muted-text">بدون</span>
+                                {% endfor %}
+                            </td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'admin_panel:user-edit' user_obj.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'admin_panel:user-password' user_obj.pk %}">كلمة المرور</a>
+                                <form method="post" action="{% url 'admin_panel:user-toggle-status' user_obj.pk %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button class="btn btn-light btn-sm" type="submit">{% if user_obj.is_active %}تعطيل{% else %}تفعيل{% endif %}</button>
+                                </form>
+                                <form method="post" action="{% url 'admin_panel:user-delete' user_obj.pk %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button class="btn btn-danger btn-sm" type="submit" data-confirm="هل تريد حذف هذا المستخدم؟">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد حسابات مستخدمين مطابقة.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

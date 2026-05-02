@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل سند البكش{% endblock %}
+{% block page_title %}تفاصيل سند البكش{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid detail-grid-3">
+            <div><span>رقم السند</span><strong>{{ voucher.voucher_number }}</strong></div>
+            <div><span>التاريخ</span><strong>{{ voucher.date|date:"Y-m-d" }}</strong></div>
+            <div><span>نوع الحركة</span><strong>{{ voucher.get_movement_type_display }}</strong></div>
+            <div><span>الصنف</span><strong>{{ voucher.item.item_number }} - {{ voucher.item.name }}</strong></div>
+            <div><span>نوع الطرف</span><strong>{{ voucher.get_party_type_display }}</strong></div>
+            <div><span>ID الطرف</span><strong>{{ voucher.party_identifier|default:"-" }}</strong></div>
+            <div><span>الطرف</span><strong>{{ voucher.party_name }}</strong></div>
+            <div><span>رقم الهاتف</span><strong>{{ voucher.party_phone|default:"-" }}</strong></div>
+            <div><span>عدد البكش</span><strong>{{ voucher.baksha_count }}</strong></div>
+            <div><span>الكمية بالوئة</span><strong>{{ voucher.waqqa_quantity }}</strong></div>
+            <div><span>أنشئ بواسطة</span><strong>{{ voucher.created_by }}</strong></div>
+            <div class="full-span"><span>ملاحظات</span><strong>{{ voucher.notes|default:"-" }}</strong></div>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'vouchers:baksha-print' voucher.pk %}">طباعة / استخراج PDF</a>
+            <a class="btn btn-light" href="{% url 'vouchers:baksha-update' voucher.pk %}">تعديل</a>
+            <a class="btn btn-light" href="{% url 'vouchers:baksha-list' %}">رجوع</a>
+        </div>
+    </div>
+{% endblock %}

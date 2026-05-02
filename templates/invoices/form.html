@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static core_tags %}
+{% block title %}فاتورة بيع{% endblock %}
+{% block page_title %}{% if invoice %}تعديل فاتورة بيع{% else %}إنشاء فاتورة بيع{% endif %}{% endblock %}
+{% block content %}
+    {{ items_payload|json_script:"itemsPayload" }}
+    <div class="page-section">
+        <form method="post" id="invoiceForm" class="invoice-layout" data-form-prefix="{{ formset.prefix }}">
+            {% csrf_token %}
+            <div class="card">
+                <div class="section-heading">
+                    <div>
+                        <h2>{% if invoice %}{{ invoice.invoice_number }}{% else %}فاتورة جديدة{% endif %}</h2>
+                        <p class="muted-text">كل الحسابات تتم في الواجهة والخلفية معًا لضمان الدقة.</p>
+                    </div>
+                </div>
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+                        {{ form.date|add_class:'form-control' }}
+                        {% for error in form.date.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.customer_lookup_id.id_for_label }}">{{ form.customer_lookup_id.label }}</label>
+                        <div class="party-lookup" data-party-lookup data-party-type="customer" data-party-lookup-url="{% url 'party-lookup' 'customer' 0 %}">
+                            {{ form.customer_lookup_id|add_class:'form-control party-lookup-id' }}
+                            <small class="field-help party-lookup-result" data-party-lookup-result>أدخل رقم العميل لجلب بياناته.</small>
+                        </div>
+                        {% for error in form.customer_lookup_id.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+                        {{ form.customer|add_class:'form-control party-lookup-select' }}
+                        {% for error in form.customer.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.sale_type.id_for_label }}">{{ form.sale_type.label }}</label>
+                        {{ form.sale_type|add_class:'form-control' }}
+                        {% for error in form.sale_type.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.discount.id_for_label }}">{{ form.discount.label }}</label>
+                        {{ form.discount|add_class:'form-control' }}
+                        {% for error in form.discount.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.cash_paid.id_for_label }}">{{ form.cash_paid.label }}</label>
+                        {{ form.cash_paid|add_class:'form-control' }}
+                        {% for error in form.cash_paid.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        {{ form.notes|add_class:'form-control' }}
+                        {% for error in form.notes.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-heading">
+                    <div>
+                        <h2>عناصر الفاتورة</h2>
+                        <p class="muted-text">أضف أكثر من صنف وسيتم احتساب الإجمالي تلقائيًا.</p>
+                    </div>
+                    <button class="btn btn-light" type="button" id="addInvoiceRow">إضافة سطر</button>
+                </div>
+                {{ formset.management_form }}
+                {% for error in formset.non_form_errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+                <div class="invoice-items" id="invoiceItems">
+                    {% for line_form in formset %}
+                        <div class="invoice-row" data-form-row>
+                            {% for hidden in line_form.hidden_fields %}{{ hidden }}{% endfor %}
+                            <div class="row-field">
+                                <label>{{ line_form.item.label }}</label>
+                                {{ line_form.item|add_class:'form-control item-field' }}
+                            </div>
+                            <div class="row-field">
+                                <label>{{ line_form.sale_unit.label }}</label>
+                                {{ line_form.sale_unit|add_class:'form-control unit-field' }}
+                            </div>
+                            <div class="row-field">
+                                <label>{{ line_form.qty.label }}</label>
+                                {{ line_form.qty|add_class:'form-control qty-field' }}
+                            </div>
+                            <div class="row-field">
+                                <label>{{ line_form.price.label }}</label>
+                                {{ line_form.price|add_class:'form-control price-field' }}
+                            </div>
+                            <div class="row-field">
+                                <label>{{ line_form.discount.label }}</label>
+                                {{ line_form.discount|add_class:'form-control line-discount-field' }}
+                            </div>
+                            <div class="row-field">
+                                <label>{{ line_form.commission_per_unit.label }}</label>
+                                {{ line_form.commission_per_unit|add_class:'form-control commission-field' }}
+                            </div>
+                            <div class="row-field total-box">
+                                <label>إجمالي السطر</label>
+                                <strong data-line-total>0.00</strong>
+                            </div>
+                            <div class="row-field total-box">
+                                <label>إجمالي العمولة</label>
+                                <strong data-line-commission>0.00</strong>
+                            </div>
+                            <div class="row-field total-box">
+                                <label>عدد البكش</label>
+                                <strong data-line-baksha>0.000</strong>
+                            </div>
+                            <div class="row-field row-actions">
+                                {% if line_form.DELETE %}
+                                    <label>حذف</label>
+                                    <div class="delete-toggle">{{ line_form.DELETE }}</div>
+                                {% endif %}
+                                <button class="btn btn-danger btn-sm remove-row" type="button" aria-label="إزالة هذا السطر">إزالة</button>
+                            </div>
+                            {% for field in line_form.visible_fields %}
+                                {% for error in field.errors %}
+                                    <small class="field-error">{{ error }}</small>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <template id="emptyInvoiceRow">
+                    <div class="invoice-row" data-form-row>
+                        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.item.label }}</label>
+                            {{ formset.empty_form.item|add_class:'form-control item-field' }}
+                        </div>
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.sale_unit.label }}</label>
+                            {{ formset.empty_form.sale_unit|add_class:'form-control unit-field' }}
+                        </div>
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.qty.label }}</label>
+                            {{ formset.empty_form.qty|add_class:'form-control qty-field' }}
+                        </div>
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.price.label }}</label>
+                            {{ formset.empty_form.price|add_class:'form-control price-field' }}
+                        </div>
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.discount.label }}</label>
+                            {{ formset.empty_form.discount|add_class:'form-control line-discount-field' }}
+                        </div>
+                        <div class="row-field">
+                            <label>{{ formset.empty_form.commission_per_unit.label }}</label>
+                            {{ formset.empty_form.commission_per_unit|add_class:'form-control commission-field' }}
+                        </div>
+                        <div class="row-field total-box">
+                            <label>إجمالي السطر</label>
+                            <strong data-line-total>0.00</strong>
+                        </div>
+                        <div class="row-field total-box">
+                            <label>إجمالي العمولة</label>
+                            <strong data-line-commission>0.00</strong>
+                        </div>
+                        <div class="row-field total-box">
+                            <label>عدد البكش</label>
+                            <strong data-line-baksha>0.000</strong>
+                        </div>
+                        <div class="row-field row-actions">
+                            {% if formset.empty_form.DELETE %}
+                                <label>حذف</label>
+                                <div class="delete-toggle">{{ formset.empty_form.DELETE }}</div>
+                            {% endif %}
+                            <button class="btn btn-danger btn-sm remove-row" type="button" aria-label="إزالة هذا السطر">إزالة</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="card invoice-summary-card">
+                <div class="summary-grid">
+                    <div><span>الإجمالي الفرعي</span><strong id="subtotalValue">0.00</strong></div>
+                    <div><span>إجمالي عدد البكش</span><strong id="bakshaValue">0.000</strong></div>
+                    <div><span>إجمالي العمولة</span><strong id="commissionValue">0.00</strong></div>
+                    <div><span>خصم الفاتورة</span><strong id="discountValue">0.00</strong></div>
+                    <div><span>الصافي</span><strong id="netTotalValue">0.00</strong></div>
+                    <div><span>المدفوع</span><strong id="cashPaidValue">0.00</strong></div>
+                    <div><span>المتبقي</span><strong id="remainingValue">0.00</strong></div>
+                </div>
+                <div class="inline-actions">
+                    <button class="btn btn-primary" type="submit">حفظ الفاتورة</button>
+                    <a class="btn btn-light" href="{% url 'invoices:list' %}">رجوع</a>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/invoice-form.js' %}"></script>
+{% endblock %}

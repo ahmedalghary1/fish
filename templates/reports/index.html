@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}التقارير{% endblock %}
+{% block page_title %}التقارير{% endblock %}
+{% block page_subtitle %}تقارير تشغيلية ومحاسبية قابلة للطباعة والمتابعة{% endblock %}
+{% block content %}
+    <section class="page-hero">
+        <article class="card hero-panel">
+            <span class="eyebrow">مركز التقارير</span>
+            <h2 class="hero-title">الوصول إلى المعلومات الأهم أسرع وبصورة منظمة</h2>
+            <p class="muted-text">جميع التقارير الأساسية مجمعة هنا لتسهيل المراجعة اليومية، الطباعة، واستخراج مؤشرات الأداء من مكان واحد.</p>
+            <div class="hero-actions">
+                <a class="btn btn-light" href="{% url 'reports:sales' %}">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>فتح تقرير المبيعات</span>
+                </a>
+                <a class="btn btn-light" href="{% url 'reports:inventory' %}">
+                    <i class="bi bi-box-seam"></i>
+                    <span>مراجعة المخزون</span>
+                </a>
+                <a class="btn btn-light" href="{% url 'reports:financial-center' %}">
+                    <i class="bi bi-currency-exchange"></i>
+                    <span>المركز المالي</span>
+                </a>
+            </div>
+        </article>
+        <aside class="hero-metrics">
+            <div class="metric-chip">
+                <span>تقارير تشغيلية</span>
+                <strong>مبيعات، سندات، مخزون، حركة صنف</strong>
+            </div>
+            <div class="metric-chip">
+                <span>تقارير مالية</span>
+                <strong>مصروفات، ربح مبدئي، كشوف حساب</strong>
+            </div>
+            <div class="metric-chip">
+                <span>استخدام أسرع</span>
+                <strong>فلاتر واضحة وتجهيز للطباعة</strong>
+            </div>
+            <div class="metric-chip">
+                <span>متابعة يومية</span>
+                <strong>شاشات منظمة لاتخاذ القرار بسرعة</strong>
+            </div>
+        </aside>
+    </section>
+
+    <div class="shortcut-grid reports-grid">
+        <a class="shortcut-card report-card" href="{% url 'reports:sales' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>تقرير المبيعات</strong>
+            <p>متابعة الفواتير، العملاء، وإجمالي المبيعات خلال أي فترة زمنية.</p>
+        </a>
+        <a class="shortcut-card report-card" href="{% url 'reports:vouchers' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-receipt-cutoff"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>تقرير السندات</strong>
+            <p>مراجعة كل سندات القبض والصرف وتصفيتها حسب النوع والطرف والتاريخ.</p>
+        </a>
+        <a class="shortcut-card report-card" href="{% url 'reports:expenses' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-wallet2"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>تقرير المصروفات</strong>
+            <p>تحليل مصروفات التشغيل مع تجميع حسب النوع والزمن لتسهيل المراجعة.</p>
+        </a>
+        <a class="shortcut-card report-card" href="{% url 'reports:inventory' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-boxes"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>تقرير المخزون</strong>
+            <p>رؤية الكميات الحالية وتنبيهات المخزون المنخفض ومتابعة الأصناف بسرعة.</p>
+        </a>
+        <a class="shortcut-card report-card" href="{% url 'reports:profit' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-pie-chart"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>تقرير الربح المبدئي</strong>
+            <p>مؤشر سريع على الفارق بين قيمة المبيعات والتكلفة التقديرية الحالية.</p>
+        </a>
+        <a class="shortcut-card report-card" href="{% url 'reports:financial-center' %}">
+            <div class="shortcut-meta">
+                <div class="shortcut-icon"><i class="bi bi-currency-exchange"></i></div>
+                <i class="bi bi-arrow-left-short"></i>
+            </div>
+            <strong>المركز المالي</strong>
+            <p>ملخص يومي للكميات والمبيعات والمصروفات والعمولات وصافي الربح.</p>
+        </a>
+    </div>
+{% endblock %}

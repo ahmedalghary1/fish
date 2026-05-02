@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل العميل{% endblock %}
+{% block page_title %}تفاصيل العميل{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid">
+            <div><span>ID</span><strong>{{ customer.pk }}</strong></div>
+            <div><span>الاسم</span><strong>{{ customer.name }}</strong></div>
+            <div><span>رقم الهاتف</span><strong>{{ customer.phone|default:"-" }}</strong></div>
+            <div><span>الرصيد الافتتاحي</span><strong>{{ customer.opening_balance }}</strong></div>
+            <div><span>العنوان</span><strong>{{ customer.address|default:"-" }}</strong></div>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'reports:customer-statement' customer.pk %}">كشف الحساب</a>
+            <a class="btn btn-light" href="{% url 'customers:update' customer.pk %}">تعديل</a>
+        </div>
+    </div>
+{% endblock %}

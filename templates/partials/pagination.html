@@ -1,0 +1,12 @@
+{% load core_tags %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <div class="pagination-wrap">
+        {% if page_obj.has_previous %}
+            <a class="btn btn-light" href="?{% query_transform page=page_obj.previous_page_number %}">السابق</a>
+        {% endif %}
+        <span class="page-indicator">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a class="btn btn-light" href="?{% query_transform page=page_obj.next_page_number %}">التالي</a>
+        {% endif %}
+    </div>
+{% endif %}

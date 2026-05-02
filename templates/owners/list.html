@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}الملاك{% endblock %}
+{% block page_title %}الملاك{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث بالرقم أو الاسم أو الهاتف أو العنوان">
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'owners:create' %}">إضافة مالك</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>ID</th><th>الاسم</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد الافتتاحي</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                    {% for owner in owners %}
+                        <tr>
+                            <td>{{ owner.pk }}</td>
+                            <td>{{ owner.name }}</td>
+                            <td>{{ owner.phone|default:"-" }}</td>
+                            <td>{{ owner.address|default:"-" }}</td>
+                            <td>{{ owner.opening_balance }}</td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'owners:detail' owner.pk %}">تفاصيل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'owners:update' owner.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'reports:owner-statement' owner.pk %}">كشف حساب</a>
+                                <a class="btn btn-danger btn-sm" href="{% url 'owners:delete' owner.pk %}">حذف</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد بيانات ملاك حتى الآن.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

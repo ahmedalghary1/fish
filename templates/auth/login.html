@@ -1,0 +1,38 @@
+{% load static core_tags %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تسجيل الدخول | {{ APP_DISPLAY_NAME }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="auth-body">
+    <div class="auth-layout">
+        <section class="auth-panel auth-panel-brand">
+            <span class="eyebrow">Accounting ERP</span>
+            <h1>{{ APP_DISPLAY_NAME }}</h1>
+            <p>منصة محاسبية ومخزنية عربية، سريعة وواضحة ومهيأة للاستخدام اليومي من أول تشغيل.</p>
+            <ul class="auth-features">
+                <li>إدارة موردين وعملاء وملاك</li>
+                <li>فواتير بيع وسندات ويومية وتقارير</li>
+                <li>واجهة عربية RTL نظيفة ومتجاوبة</li>
+            </ul>
+        </section>
+        <section class="auth-panel">
+            <div class="card">
+                <h2>تسجيل الدخول</h2>
+                <p class="muted-text">أدخل بياناتك للوصول إلى النظام.</p>
+                <form method="post" class="stack-form">
+                    {% csrf_token %}
+                    {% include 'partials/form_fields.html' with form=form %}
+                    <button type="submit" class="btn btn-primary btn-block">دخول</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

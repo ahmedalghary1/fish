@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}كشف حساب{% endblock %}
+{% block page_title %}كشف الحساب{% endblock %}
+{% block page_subtitle %}
+    {% if supplier %}كشف حساب المورد {{ supplier.name }}{% endif %}
+    {% if customer %}كشف حساب العميل {{ customer.name }}{% endif %}
+    {% if owner %}كشف حساب المالك {{ owner.name }}{% endif %}
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-3">
+                <input class="form-control" type="date" name="date_from" value="{{ date_from }}">
+                <input class="form-control" type="date" name="date_to" value="{{ date_to }}">
+                <button class="btn btn-primary" type="submit">عرض</button>
+            </form>
+            <button class="btn btn-light no-print" type="button" onclick="window.print()">طباعة</button>
+        </div>
+        <div class="summary-banner">
+            الرصيد النهائي: <strong>{{ statement.final_balance }}</strong>
+            <span class="status-pill active">{{ statement.final_balance_label }}</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>التاريخ</th><th>المرجع</th><th>الوصف</th><th>له</th><th>عليه</th><th>الرصيد</th></tr></thead>
+                <tbody>
+                    {% for row in statement.rows %}
+                        <tr>
+                            <td>{{ row.date|date:"Y-m-d"|default:"-" }}</td>
+                            <td>{{ row.reference }}</td>
+                            <td>{{ row.description }}</td>
+                            <td>{{ row.for_party }}</td>
+                            <td>{{ row.against_party }}</td>
+                            <td>{{ row.balance_value }} {{ row.balance_label }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد حركات لهذا الطرف.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}تقرير الربح المبدئي{% endblock %}
+{% block page_title %}تقرير الربح المبدئي{% endblock %}
+{% block content %}
+    <div class="inline-actions no-print" style="margin-bottom: 18px;">
+        <button class="btn btn-light" type="button" onclick="window.print()">طباعة</button>
+    </div>
+    <div class="stats-grid">
+        <article class="stat-card accent">
+            <span>إجمالي المبيعات</span>
+            <strong>{{ sales_total }}</strong>
+        </article>
+        <article class="stat-card">
+            <span>التكلفة التقديرية</span>
+            <strong>{{ estimated_cost }}</strong>
+        </article>
+        <article class="stat-card">
+            <span>الربح التقديري</span>
+            <strong>{{ estimated_profit }}</strong>
+        </article>
+    </div>
+    <div class="card">
+        <p class="muted-text">لا يعتمد التقرير على أسعار محفوظة داخل الصنف. استخدم المركز المالي اليومي لحساب الربح من المبيعات والداخل والمصروفات والعمولات المتاحة.</p>
+    </div>
+{% endblock %}

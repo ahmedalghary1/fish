@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل المالك{% endblock %}
+{% block page_title %}تفاصيل المالك{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid">
+            <div><span>ID</span><strong>{{ owner.pk }}</strong></div>
+            <div><span>الاسم</span><strong>{{ owner.name }}</strong></div>
+            <div><span>رقم الهاتف</span><strong>{{ owner.phone|default:"-" }}</strong></div>
+            <div><span>الرصيد الافتتاحي</span><strong>{{ owner.opening_balance }}</strong></div>
+            <div><span>العنوان</span><strong>{{ owner.address|default:"-" }}</strong></div>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'reports:owner-statement' owner.pk %}">كشف الحساب</a>
+            <a class="btn btn-light" href="{% url 'owners:update' owner.pk %}">تعديل</a>
+        </div>
+    </div>
+{% endblock %}

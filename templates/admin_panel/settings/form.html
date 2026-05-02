@@ -1,0 +1,43 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load core_tags %}
+{% block title %}الإعدادات العامة{% endblock %}
+{% block page_title %}الإعدادات العامة للنظام{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <span>الإعدادات</span>
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="section-heading">
+            <div>
+                <h2>إعدادات النظام</h2>
+                <p class="muted-text">هذه القيم تؤثر على اسم النظام والطباعة والعرض العام.</p>
+            </div>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="stack-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-group {% if field.name == 'address' %}form-group-wide{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.field.widget.input_type == 'file' %}
+                            {{ field }}
+                            {% if SYSTEM_SETTINGS and SYSTEM_SETTINGS.logo %}
+                                <img class="admin-logo-preview" src="{{ SYSTEM_SETTINGS.logo.url }}" alt="{{ APP_DISPLAY_NAME }}">
+                            {% endif %}
+                        {% else %}
+                            {{ field|add_class:'form-control' }}
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <small class="field-error">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

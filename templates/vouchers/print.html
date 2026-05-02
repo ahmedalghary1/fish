@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>طباعة سند {{ voucher.voucher_number }}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+</head>
+<body class="print-body" onload="window.print()">
+    <div class="print-sheet">
+        <div class="print-document">
+            <header class="print-header">
+                <div class="print-branding">
+                    {% if SYSTEM_SETTINGS and SYSTEM_SETTINGS.logo %}
+                        <img class="print-logo" src="{{ SYSTEM_SETTINGS.logo.url }}" alt="{{ APP_DISPLAY_NAME }}">
+                    {% else %}
+                        <div class="print-mark">ف</div>
+                    {% endif %}
+                    <div class="print-title-block">
+                        <h1>سند {{ voucher.get_voucher_type_display }}</h1>
+                        <p>{{ APP_DISPLAY_NAME }}</p>
+                    </div>
+                </div>
+                <div class="print-meta-block">
+                    <p>رقم المستند: {{ voucher.voucher_number }}</p>
+                    <p>التاريخ: {{ voucher.date|date:"Y-m-d" }}</p>
+                </div>
+            </header>
+
+            <section class="print-section">
+                <div class="print-info-grid">
+                    <div class="print-info-card"><span>نوع السند</span><strong>{{ voucher.get_voucher_type_display }}</strong></div>
+                    <div class="print-info-card"><span>نوع الطرف</span><strong>{{ voucher.get_party_type_display }}</strong></div>
+                    <div class="print-info-card"><span>ID الطرف</span><strong>{{ voucher.party_identifier|default:"-" }}</strong></div>
+                    <div class="print-info-card"><span>اسم الطرف</span><strong>{{ voucher.party_name }}</strong></div>
+                    <div class="print-info-card"><span>رقم الهاتف</span><strong>{{ voucher.party_phone|default:"-" }}</strong></div>
+                </div>
+                <div class="print-summary-grid">
+                    <div class="print-summary-card"><span>المبلغ</span><strong>{{ voucher.amount }} {{ SYSTEM_SETTINGS.currency|default:"جنيه" }}</strong></div>
+                    <div class="print-summary-card"><span>أنشئ بواسطة</span><strong>{{ voucher.created_by }}</strong></div>
+                    <div class="print-summary-card"><span>تاريخ الإنشاء</span><strong>{{ voucher.created_at|date:"Y-m-d H:i" }}</strong></div>
+                    <div class="print-summary-card"><span>رقم السند</span><strong>{{ voucher.voucher_number }}</strong></div>
+                </div>
+            </section>
+
+            <section class="print-section">
+                <h2>الملاحظات</h2>
+                <div class="print-notes">{{ voucher.notes|default:"لا توجد ملاحظات" }}</div>
+            </section>
+
+            <section class="print-signatures">
+                <div>توقيع المستلم</div>
+                <div>توقيع المحاسب</div>
+                <div>اعتماد الإدارة</div>
+            </section>
+
+            <footer class="print-footer">
+                <p>{{ SYSTEM_SETTINGS.print_footer|default:"تمت الطباعة من النظام المحاسبي" }} - يمكن اختيار Save as PDF من نافذة الطباعة.</p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

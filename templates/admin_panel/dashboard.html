@@ -1,0 +1,184 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}لوحة الأدمن{% endblock %}
+{% block page_title %}لوحة الأدمن الرئيسية{% endblock %}
+{% block page_subtitle %}رؤية مركزية لأهم مؤشرات النظام والمستخدمين والتنبيهات{% endblock %}
+{% block content %}
+    <section class="stats-grid admin-stats-grid">
+        <article class="stat-card"><span>الموردون</span><strong>{{ stats.suppliers }}</strong></article>
+        <article class="stat-card"><span>العملاء</span><strong>{{ stats.customers }}</strong></article>
+        <article class="stat-card"><span>الملاك</span><strong>{{ stats.owners }}</strong></article>
+        <article class="stat-card"><span>الأصناف</span><strong>{{ stats.items }}</strong></article>
+        <article class="stat-card"><span>أنواع المصروفات</span><strong>{{ stats.expense_types }}</strong></article>
+        <article class="stat-card"><span>السندات</span><strong>{{ stats.vouchers }}</strong></article>
+        <article class="stat-card"><span>فواتير البيع</span><strong>{{ stats.invoices }}</strong></article>
+        <article class="stat-card"><span>المستخدمون</span><strong>{{ stats.users }}</strong></article>
+        <article class="stat-card accent"><span>إجمالي المبيعات</span><strong>{{ stats.sales_total }}</strong></article>
+        <article class="stat-card accent"><span>إجمالي المقبوضات</span><strong>{{ stats.receipts_total }}</strong></article>
+        <article class="stat-card accent"><span>إجمالي المصروفات</span><strong>{{ stats.expenses_total }}</strong></article>
+        <article class="stat-card"><span>المستخدمون النشطون</span><strong>{{ stats.active_users }}</strong></article>
+    </section>
+
+    <section class="admin-grid-2">
+        <div class="card admin-card-highlight">
+            <div class="section-heading">
+                <div>
+                    <h2>إدارة سريعة</h2>
+                    <p class="muted-text">وصول مباشر إلى أكثر الصفحات استخدامًا داخل النظام</p>
+                </div>
+            </div>
+            <div class="shortcut-grid">
+                <a class="shortcut-card" href="{% url 'admin_panel:users' %}">إدارة المستخدمين</a>
+                <a class="shortcut-card" href="{% url 'admin_panel:roles' %}">الأدوار والصلاحيات</a>
+                <a class="shortcut-card" href="{% url 'suppliers:list' %}">إدارة الموردين</a>
+                <a class="shortcut-card" href="{% url 'customers:list' %}">إدارة العملاء</a>
+                <a class="shortcut-card" href="{% url 'inventory:list' %}">إدارة الأصناف</a>
+                <a class="shortcut-card" href="{% url 'vouchers:list' %}">إدارة السندات</a>
+                <a class="shortcut-card" href="{% url 'invoices:list' %}">إدارة الفواتير</a>
+                <a class="shortcut-card" href="{% url 'reports:index' %}">التقارير</a>
+                <a class="shortcut-card" href="{% url 'admin_panel:settings' %}">الإعدادات العامة</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>تنبيهات النظام</h2>
+                    <p class="muted-text">حالات تحتاج انتباهًا إداريًا سريعًا</p>
+                </div>
+            </div>
+            <div class="admin-alert-stack">
+                <div class="admin-alert-card">
+                    <strong>أصناف غير متاحة</strong>
+                    <span>{{ low_stock_items|length }} أصناف وصلت إلى كمية صفر أو أقل</span>
+                </div>
+                <div class="admin-alert-card">
+                    <strong>فواتير غير مسددة بالكامل</strong>
+                    <span>{{ pending_invoices|length }} فواتير تحتوي على مبالغ متبقية</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-grid-3">
+        <div class="card">
+            <div class="section-heading"><h2>أحدث الفواتير</h2></div>
+            {% if recent_invoices %}
+                <ul class="activity-list">
+                    {% for invoice in recent_invoices %}
+                        <li>
+                            <div>
+                                <strong>{{ invoice.invoice_number }}</strong>
+                                <span>{{ invoice.customer.name }}</span>
+                            </div>
+                            <small>{{ invoice.net_total }} {{ SYSTEM_SETTINGS.currency|default:'جنيه' }}</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-inline">لا توجد فواتير حديثة.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="section-heading"><h2>أحدث السندات</h2></div>
+            {% if recent_vouchers %}
+                <ul class="activity-list">
+                    {% for voucher in recent_vouchers %}
+                        <li>
+                            <div>
+                                <strong>{{ voucher.voucher_number }}</strong>
+                                <span>{{ voucher.party_name }}</span>
+                            </div>
+                            <small>{{ voucher.amount }} {{ SYSTEM_SETTINGS.currency|default:'جنيه' }}</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-inline">لا توجد سندات حديثة.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="section-heading"><h2>أحدث المستخدمين</h2></div>
+            {% if recent_users %}
+                <ul class="activity-list">
+                    {% for user in recent_users %}
+                        <li>
+                            <div>
+                                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                <span>{{ user.username }}</span>
+                            </div>
+                            <small>{{ user.date_joined|date:"Y-m-d" }}</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-inline">لا يوجد مستخدمون جدد.</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="admin-grid-2">
+        <div class="card">
+            <div class="section-heading"><h2>آخر العمليات المهمة</h2></div>
+            {% if recent_activity %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>العملية</th>
+                                <th>النموذج</th>
+                                <th>العنصر</th>
+                                <th>المستخدم</th>
+                                <th>الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_activity %}
+                                <tr>
+                                    <td>{{ log.get_action_type_display }}</td>
+                                    <td>{{ log.model_name|default:'-' }}</td>
+                                    <td>{{ log.object_repr|default:'-' }}</td>
+                                    <td>{{ log.user|default:'-' }}</td>
+                                    <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-inline">لا توجد أنشطة مسجلة بعد.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="section-heading"><h2>حالات تحتاج متابعة</h2></div>
+            <div class="admin-followup-list">
+                <div>
+                    <h3>أصناف غير متاحة</h3>
+                    {% if low_stock_items %}
+                        <ul>
+                            {% for item in low_stock_items %}
+                                <li>{{ item.name }} - المتاح {{ item.display_quantity_with_unit }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted-text">لا توجد أصناف غير متاحة حاليًا.</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3>فواتير بها متبقي</h3>
+                    {% if pending_invoices %}
+                        <ul>
+                            {% for invoice in pending_invoices %}
+                                <li>{{ invoice.invoice_number }} - {{ invoice.customer.name }} - {{ invoice.remaining }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted-text">كل الفواتير الحالية مسددة بالكامل.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

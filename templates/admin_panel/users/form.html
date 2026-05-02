@@ -1,0 +1,53 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load core_tags %}
+{% block title %}إدارة المستخدم{% endblock %}
+{% block page_title %}{% if form.instance.pk %}تعديل مستخدم{% else %}إضافة مستخدم{% endif %}{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <a href="{% url 'admin_panel:users' %}">المستخدمون</a>
+    <span>/</span>
+    <span>{% if form.instance.pk %}تعديل{% else %}إضافة{% endif %}</span>
+{% endblock %}
+{% block content %}
+    <div class="page-section">
+        <div class="card">
+            <form method="post" class="stack-form admin-form-layout">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+                <div class="form-grid">
+                    {% for field in form %}
+                        <div class="form-group {% if field.name == 'groups' %}full-span{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.name == 'groups' %}
+                                <div class="permission-grid">
+                                    {% for checkbox in field %}
+                                        <label class="permission-chip">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>
+                                    {% empty %}
+                                        <span class="muted-text">لا توجد مجموعات متاحة.</span>
+                                    {% endfor %}
+                                </div>
+                            {% elif field.field.widget.input_type == 'checkbox' %}
+                                <label class="admin-checkbox">
+                                    {{ field }}
+                                    <span>تفعيل</span>
+                                </label>
+                            {% else %}
+                                {{ field|add_class:'form-control' }}
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <small class="field-error">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="inline-actions">
+                    <button class="btn btn-primary" type="submit">حفظ</button>
+                    <a href="{% url 'admin_panel:users' %}" class="btn btn-light">رجوع</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

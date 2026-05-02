@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}تقرير المخزون{% endblock %}
+{% block page_title %}تقرير المخزون{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get">
+                <div class="filters-grid">
+                    <select class="form-control" name="stock">
+                        <option value="">كل الأصناف</option>
+                        <option value="empty" {% if request.GET.stock == 'empty' %}selected{% endif %}>غير متاحة</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">عرض</button>
+                </div>
+            </form>
+            <button class="btn btn-light no-print" type="button" onclick="window.print()">طباعة</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الكمية</th><th>وحدة القياس</th><th>الكمية بالوئة</th><th>حركة</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.item_number }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.display_quantity }}</td>
+                            <td>{{ item.get_quantity_unit_display }}</td>
+                            <td>{{ item.current_qty }}</td>
+                            <td><a class="btn btn-light btn-sm" href="{% url 'reports:item-movement' item.pk %}">حركة الصنف</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد أصناف مطابقة.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

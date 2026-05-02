@@ -1,0 +1,115 @@
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    .sidebar,
+    .admin-sidebar,
+    .topbar,
+    .admin-topbar,
+    .toolbar,
+    .inline-actions,
+    .messages-stack,
+    .no-print,
+    .pagination-wrap,
+    .icon-button,
+    button,
+    .btn {
+        display: none !important;
+    }
+
+    html,
+    body,
+    .page-content,
+    .admin-main,
+    .card,
+    .admin-content,
+    .content-shell {
+        background: #fff !important;
+        box-shadow: none !important;
+        color: #000 !important;
+    }
+
+    .app-shell,
+    .content-shell,
+    .admin-shell,
+    .admin-content {
+        display: block !important;
+    }
+
+    .card {
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 16px !important;
+    }
+
+    .print-sheet {
+        width: 100% !important;
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
+    .print-document {
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .table-wrap {
+        overflow: visible !important;
+    }
+
+    .data-table,
+    .print-table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .data-table th,
+    .data-table td,
+    .print-table th,
+    .print-table td {
+        border-color: #cbd5e1 !important;
+        padding: 8px 6px !important;
+        font-size: 12px !important;
+    }
+
+    .summary-banner,
+    .status-pill,
+    .admin-badge {
+        border: 1px solid #cbd5e1 !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .detail-grid,
+    .summary-grid,
+    .stats-grid,
+    .split-grid,
+    .admin-grid-2,
+    .admin-grid-3,
+    .print-info-grid,
+    .print-summary-grid,
+    .print-signatures {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .print-header {
+        break-inside: avoid;
+    }
+
+    .print-section,
+    .table-wrap,
+    table,
+    tr,
+    td,
+    th {
+        break-inside: avoid;
+    }
+
+    a[href]:after {
+        content: "" !important;
+    }
+}

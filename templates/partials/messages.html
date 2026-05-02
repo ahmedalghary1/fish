@@ -1,0 +1,7 @@
+{% if messages %}
+    <div class="messages-stack no-print">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="status" aria-live="polite">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}

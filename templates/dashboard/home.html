@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block page_title %}لوحة التحكم{% endblock %}
+{% block page_subtitle %}ملخص سريع لأهم مؤشرات العمل والحركات الأخيرة{% endblock %}
+{% block content %}
+    <section class="page-hero">
+        <article class="card hero-panel">
+            <span class="eyebrow">نظرة تشغيلية</span>
+            <h2 class="hero-title">لوحة واضحة وسريعة لاتخاذ القرار اليومي</h2>
+            <p class="muted-text">راجع المبيعات والمخزون والحركات الأخيرة من شاشة واحدة، وانتقل مباشرةً إلى أهم الإجراءات بدون التنقل الزائد بين الصفحات.</p>
+            <div class="hero-actions">
+                <a class="btn btn-light" href="{% url 'invoices:create' %}">
+                    <i class="bi bi-file-earmark-plus"></i>
+                    <span>فاتورة بيع جديدة</span>
+                </a>
+                <a class="btn btn-light" href="{% url 'vouchers:create' %}">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>إضافة سند جديد</span>
+                </a>
+            </div>
+        </article>
+        <aside class="hero-metrics">
+            <div class="metric-chip">
+                <span>أصناف غير متاحة</span>
+                <strong>{{ low_stock_items|length }} أصناف وصلت للصفر</strong>
+            </div>
+            <div class="metric-chip">
+                <span>الحركات الحديثة</span>
+                <strong>{{ recent_invoices|length }} فواتير و{{ recent_vouchers|length }} سندات</strong>
+            </div>
+            <div class="metric-chip">
+                <span>قاعدة البيانات التشغيلية</span>
+                <strong>{{ customer_count }} عملاء و{{ supplier_count }} موردين</strong>
+            </div>
+            <div class="metric-chip">
+                <span>أنواع المصروفات</span>
+                <strong>{{ expense_types_count }} نوع مصروف نشط</strong>
+            </div>
+        </aside>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-card-head">
+                <span>الموردون</span>
+                <div class="stat-icon"><i class="bi bi-truck"></i></div>
+            </div>
+            <strong>{{ supplier_count }}</strong>
+            <div class="stat-note">إجمالي الموردين المسجلين</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-head">
+                <span>العملاء</span>
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+            </div>
+            <strong>{{ customer_count }}</strong>
+            <div class="stat-note">عدد العملاء النشطين بالنظام</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-head">
+                <span>الأصناف</span>
+                <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+            </div>
+            <strong>{{ item_count }}</strong>
+            <div class="stat-note">الأصناف المتاحة للبيع والمتابعة</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-head">
+                <span>الفواتير</span>
+                <div class="stat-icon"><i class="bi bi-files"></i></div>
+            </div>
+            <strong>{{ invoice_count }}</strong>
+            <div class="stat-note">فواتير البيع المسجلة حتى الآن</div>
+        </article>
+        <article class="stat-card accent">
+            <div class="stat-card-head">
+                <span>إجمالي المبيعات</span>
+                <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+            <strong>{{ total_sales }}</strong>
+            <div class="stat-note">صافي مبيعات الفواتير</div>
+        </article>
+        <article class="stat-card accent">
+            <div class="stat-card-head">
+                <span>إجمالي المقبوضات</span>
+                <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+            </div>
+            <strong>{{ total_receipts }}</strong>
+            <div class="stat-note">تحصيلات سندات القبض</div>
+        </article>
+        <article class="stat-card accent">
+            <div class="stat-card-head">
+                <span>إجمالي المصروفات</span>
+                <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
+            </div>
+            <strong>{{ total_expenses }}</strong>
+            <div class="stat-note">إجمالي سندات الصرف للمصروفات</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-head">
+                <span>أنواع المصروفات</span>
+                <div class="stat-icon"><i class="bi bi-tags"></i></div>
+            </div>
+            <strong>{{ expense_types_count }}</strong>
+            <div class="stat-note">تصنيفات المصروفات المتاحة</div>
+        </article>
+    </section>
+
+    <section class="split-grid">
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>تنبيهات المخزون</h2>
+                    <p class="muted-text">أصناف غير متاحة حاليًا</p>
+                </div>
+                <a href="{% url 'reports:inventory' %}?stock=empty" class="btn btn-light">عرض التقرير</a>
+            </div>
+            {% if low_stock_items %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الصنف</th>
+                                <th>المتاح</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in low_stock_items %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.display_quantity_with_unit }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-inline">لا توجد أصناف غير متاحة حاليًا.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>أحدث الفواتير</h2>
+                    <p class="muted-text">آخر عمليات البيع المسجلة</p>
+                </div>
+                <a href="{% url 'invoices:list' %}" class="btn btn-light">كل الفواتير</a>
+            </div>
+            {% if recent_invoices %}
+                <ul class="activity-list">
+                    {% for invoice in recent_invoices %}
+                        <li>
+                            <div>
+                                <strong>{{ invoice.invoice_number }}</strong>
+                                <span>{{ invoice.customer.name }}</span>
+                            </div>
+                            <small>{{ invoice.net_total }} جنيه</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-inline">لا توجد فواتير حتى الآن.</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="split-grid">
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>أحدث السندات</h2>
+                    <p class="muted-text">قبض وصرف ومصروفات</p>
+                </div>
+                <a href="{% url 'vouchers:list' %}" class="btn btn-light">كل السندات</a>
+            </div>
+            {% if recent_vouchers %}
+                <ul class="activity-list">
+                    {% for voucher in recent_vouchers %}
+                        <li>
+                            <div>
+                                <strong>{{ voucher.voucher_number }}</strong>
+                                <span>{{ voucher.party_name }}</span>
+                            </div>
+                            <small>{{ voucher.amount }} جنيه</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-inline">لا توجد سندات مسجلة.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>اختصارات سريعة</h2>
+                    <p class="muted-text">أكثر الإجراءات استخدامًا</p>
+                </div>
+            </div>
+            <div class="shortcut-grid">
+                <a class="shortcut-card" href="{% url 'invoices:create' %}">
+                    <div class="shortcut-meta">
+                        <div class="shortcut-icon"><i class="bi bi-file-earmark-text"></i></div>
+                        <i class="bi bi-arrow-left-short"></i>
+                    </div>
+                    <strong>فاتورة بيع جديدة</strong>
+                    <p>بدء تسجيل عملية بيع مع احتساب الصافي والمخزون تلقائيًا.</p>
+                </a>
+                <a class="shortcut-card" href="{% url 'vouchers:create' %}">
+                    <div class="shortcut-meta">
+                        <div class="shortcut-icon"><i class="bi bi-receipt"></i></div>
+                        <i class="bi bi-arrow-left-short"></i>
+                    </div>
+                    <strong>سند جديد</strong>
+                    <p>تسجيل قبض أو صرف أو مصروف من شاشة موحدة وواضحة.</p>
+                </a>
+                <a class="shortcut-card" href="{% url 'inventory:create' %}">
+                    <div class="shortcut-meta">
+                        <div class="shortcut-icon"><i class="bi bi-box"></i></div>
+                        <i class="bi bi-arrow-left-short"></i>
+                    </div>
+                    <strong>إضافة صنف</strong>
+                    <p>إضافة صنف جديد برقم صنف وكمية ووحدة قياس.</p>
+                </a>
+                <a class="shortcut-card" href="{% url 'customers:create' %}">
+                    <div class="shortcut-meta">
+                        <div class="shortcut-icon"><i class="bi bi-person-plus"></i></div>
+                        <i class="bi bi-arrow-left-short"></i>
+                    </div>
+                    <strong>إضافة عميل</strong>
+                    <p>تسجيل عميل جديد وربطه بالفواتير وكشوف الحساب بسهولة.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

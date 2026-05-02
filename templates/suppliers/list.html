@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}الموردون{% endblock %}
+{% block page_title %}الموردون{% endblock %}
+{% block page_subtitle %}إدارة بيانات الموردين والانتقال السريع إلى كشف الحساب{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث بالرقم أو الاسم أو الهاتف أو العنوان">
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'suppliers:create' %}">إضافة مورد</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>ID</th><th>الاسم</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد الافتتاحي</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                    {% for supplier in suppliers %}
+                        <tr>
+                            <td>{{ supplier.pk }}</td>
+                            <td>{{ supplier.name }}</td>
+                            <td>{{ supplier.phone|default:"-" }}</td>
+                            <td>{{ supplier.address|default:"-" }}</td>
+                            <td>{{ supplier.opening_balance }}</td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'suppliers:detail' supplier.pk %}">تفاصيل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'suppliers:update' supplier.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'reports:supplier-statement' supplier.pk %}">كشف حساب</a>
+                                <a class="btn btn-danger btn-sm" href="{% url 'suppliers:delete' supplier.pk %}">حذف</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد بيانات موردين حتى الآن.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}العملاء{% endblock %}
+{% block page_title %}العملاء{% endblock %}
+{% block page_subtitle %}إدارة العملاء وفواتير البيع وكشوف الحساب{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث بالرقم أو الاسم أو الهاتف أو العنوان">
+                <button class="btn btn-primary" type="submit">بحث</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'customers:create' %}">إضافة عميل</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>ID</th><th>الاسم</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد الافتتاحي</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                    {% for customer in customers %}
+                        <tr>
+                            <td>{{ customer.pk }}</td>
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.phone|default:"-" }}</td>
+                            <td>{{ customer.address|default:"-" }}</td>
+                            <td>{{ customer.opening_balance }}</td>
+                            <td class="table-actions">
+                                <a class="btn btn-light btn-sm" href="{% url 'customers:detail' customer.pk %}">تفاصيل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'customers:update' customer.pk %}">تعديل</a>
+                                <a class="btn btn-light btn-sm" href="{% url 'reports:customer-statement' customer.pk %}">كشف حساب</a>
+                                <a class="btn btn-danger btn-sm" href="{% url 'customers:delete' customer.pk %}">حذف</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد بيانات عملاء حتى الآن.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

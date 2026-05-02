@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}تأكيد الحذف{% endblock %}
+{% block page_title %}تأكيد الحذف{% endblock %}
+{% block content %}
+    <div class="page-section narrow">
+        <div class="card danger-card">
+            <h2>تأكيد حذف العنصر</h2>
+            <p>هل أنت متأكد من حذف <strong>{{ object }}</strong>؟ هذا الإجراء لا يمكن التراجع عنه.</p>
+            <form method="post" class="inline-actions">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">نعم، احذف</button>
+                <a class="btn btn-light" href="javascript:history.back()">إلغاء</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

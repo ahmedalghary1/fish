@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل الصنف{% endblock %}
+{% block page_title %}تفاصيل الصنف{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid detail-grid-3">
+            <div><span>ID</span><strong>{{ item.pk }}</strong></div>
+            <div><span>رقم الصنف</span><strong>{{ item.item_number }}</strong></div>
+            <div><span>اسم الصنف</span><strong>{{ item.name }}</strong></div>
+            <div><span>الكمية</span><strong>{{ item.display_quantity }}</strong></div>
+            <div><span>وحدة القياس</span><strong>{{ item.get_quantity_unit_display }}</strong></div>
+            <div><span>الكمية بالوئة</span><strong>{{ item.current_qty }}</strong></div>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'reports:item-movement' item.pk %}">حركة الصنف</a>
+            <a class="btn btn-light" href="{% url 'inventory:update' item.pk %}">تعديل</a>
+        </div>
+    </div>
+{% endblock %}

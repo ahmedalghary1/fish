@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل القيد{% endblock %}
+{% block page_title %}تفاصيل القيد المحاسبي{% endblock %}
+{% block content %}
+    <div class="inline-actions no-print" style="margin-bottom: 18px;">
+        <button class="btn btn-light" type="button" onclick="window.print()">طباعة</button>
+    </div>
+    <div class="card detail-card">
+        <div class="detail-grid detail-grid-3">
+            <div><span>رقم القيد</span><strong>{{ entry.entry_number }}</strong></div>
+            <div><span>التاريخ</span><strong>{{ entry.date|date:"Y-m-d" }}</strong></div>
+            <div><span>النوع</span><strong>{{ entry.get_entry_type_display }}</strong></div>
+            <div><span>رقم المرجع</span><strong>{{ entry.reference_no|default:"-" }}</strong></div>
+            <div><span>الحساب المدين</span><strong>{{ entry.debit_account }}</strong></div>
+            <div><span>الحساب الدائن</span><strong>{{ entry.credit_account }}</strong></div>
+            <div><span>المبلغ المدين</span><strong>{{ entry.debit }}</strong></div>
+            <div><span>المبلغ الدائن</span><strong>{{ entry.credit }}</strong></div>
+            <div class="full-span"><span>الوصف</span><strong>{{ entry.description }}</strong></div>
+        </div>
+    </div>
+{% endblock %}

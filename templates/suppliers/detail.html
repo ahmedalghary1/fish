@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل المورد{% endblock %}
+{% block page_title %}تفاصيل المورد{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid">
+            <div><span>ID</span><strong>{{ supplier.pk }}</strong></div>
+            <div><span>الاسم</span><strong>{{ supplier.name }}</strong></div>
+            <div><span>رقم الهاتف</span><strong>{{ supplier.phone|default:"-" }}</strong></div>
+            <div><span>الرصيد الافتتاحي</span><strong>{{ supplier.opening_balance }}</strong></div>
+            <div><span>العنوان</span><strong>{{ supplier.address|default:"-" }}</strong></div>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'reports:supplier-statement' supplier.pk %}">كشف الحساب</a>
+            <a class="btn btn-light" href="{% url 'suppliers:update' supplier.pk %}">تعديل</a>
+        </div>
+    </div>
+{% endblock %}

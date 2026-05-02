@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static core_tags %}
+{% block title %}سندات البكش{% endblock %}
+{% block page_title %}{% if voucher %}تعديل سند بكش{% else %}إنشاء سند بكش{% endif %}{% endblock %}
+{% block content %}
+    <div class="page-section">
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>{% if voucher %}{{ voucher.voucher_number }}{% else %}سيتم توليد رقم سند البكش تلقائيًا{% endif %}</h2>
+                    <p class="muted-text">سندات البكش تسجل دخول أو خروج البكش وتحولها تلقائيًا إلى وئة في المخزون.</p>
+                </div>
+            </div>
+            <form method="post" id="voucherForm" class="stack-form">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.movement_type.id_for_label }}">{{ form.movement_type.label }}</label>
+                        {{ form.movement_type|add_class:'form-control' }}
+                        {% for error in form.movement_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.party_type.id_for_label }}">{{ form.party_type.label }}</label>
+                        {{ form.party_type|add_class:'form-control' }}
+                        {% for error in form.party_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group party-field" data-party-field="supplier">
+                        <label for="{{ form.supplier_lookup_id.id_for_label }}">{{ form.supplier_lookup_id.label }}</label>
+                        <div class="party-lookup" data-party-lookup data-party-type="supplier" data-party-lookup-url="{% url 'party-lookup' 'supplier' 0 %}">
+                            {{ form.supplier_lookup_id|add_class:'form-control party-lookup-id' }}
+                            <small class="field-help party-lookup-result" data-party-lookup-result>أدخل رقم المورد لجلب بياناته.</small>
+                        </div>
+                        {% for error in form.supplier_lookup_id.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        <label for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
+                        {{ form.supplier|add_class:'form-control party-lookup-select' }}
+                        {% for error in form.supplier.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group party-field" data-party-field="customer">
+                        <label for="{{ form.customer_lookup_id.id_for_label }}">{{ form.customer_lookup_id.label }}</label>
+                        <div class="party-lookup" data-party-lookup data-party-type="customer" data-party-lookup-url="{% url 'party-lookup' 'customer' 0 %}">
+                            {{ form.customer_lookup_id|add_class:'form-control party-lookup-id' }}
+                            <small class="field-help party-lookup-result" data-party-lookup-result>أدخل رقم العميل لجلب بياناته.</small>
+                        </div>
+                        {% for error in form.customer_lookup_id.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+                        {{ form.customer|add_class:'form-control party-lookup-select' }}
+                        {% for error in form.customer.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group party-field" data-party-field="owner">
+                        <label for="{{ form.owner_lookup_id.id_for_label }}">{{ form.owner_lookup_id.label }}</label>
+                        <div class="party-lookup" data-party-lookup data-party-type="owner" data-party-lookup-url="{% url 'party-lookup' 'owner' 0 %}">
+                            {{ form.owner_lookup_id|add_class:'form-control party-lookup-id' }}
+                            <small class="field-help party-lookup-result" data-party-lookup-result>أدخل رقم المالك لجلب بياناته.</small>
+                        </div>
+                        {% for error in form.owner_lookup_id.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        <label for="{{ form.owner.id_for_label }}">{{ form.owner.label }}</label>
+                        {{ form.owner|add_class:'form-control party-lookup-select' }}
+                        {% for error in form.owner.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.item.id_for_label }}">{{ form.item.label }}</label>
+                        {{ form.item|add_class:'form-control' }}
+                        {% for error in form.item.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+                        {{ form.date|add_class:'form-control' }}
+                        {% for error in form.date.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.baksha_count.id_for_label }}">{{ form.baksha_count.label }}</label>
+                        {{ form.baksha_count|add_class:'form-control' }}
+                        {% for error in form.baksha_count.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        {{ form.notes|add_class:'form-control' }}
+                        {% for error in form.notes.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+                <div class="inline-actions">
+                    <button class="btn btn-primary" type="submit">حفظ سند البكش</button>
+                    <a class="btn btn-light" href="{% url 'vouchers:baksha-list' %}">رجوع</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/voucher-form.js' %}"></script>
+{% endblock %}

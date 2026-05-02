@@ -1,0 +1,36 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}النسخ الاحتياطي{% endblock %}
+{% block page_title %}النسخ الاحتياطي{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <span>النسخ الاحتياطي</span>
+{% endblock %}
+{% block content %}
+    <div class="admin-grid-2">
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>نسخة احتياطية فورية</h2>
+                    <p class="muted-text">يمكنك تنزيل نسخة من قاعدة البيانات مباشرة من هذه الصفحة.</p>
+                </div>
+            </div>
+            <p>إذا كانت قاعدة البيانات الحالية SQLite سيتم تنزيل ملف قاعدة البيانات مباشرة، وإذا كانت PostgreSQL سيتم تنزيل البيانات بصيغة JSON.</p>
+            <a class="btn btn-primary" href="{% url 'admin_panel:backup-export' %}">تنزيل نسخة احتياطية</a>
+        </div>
+
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>جاهزة للتوسع لاحقًا</h2>
+                    <p class="muted-text">يمكن تطوير هذه الصفحة لاحقًا لإضافة جدولة نسخ احتياطية واسترجاع تلقائي.</p>
+                </div>
+            </div>
+            <ul class="admin-bullet-list">
+                <li>إضافة أرشفة دورية يومية أو أسبوعية</li>
+                <li>رفع النسخ إلى تخزين سحابي</li>
+                <li>استرجاع انتقائي للبيانات</li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

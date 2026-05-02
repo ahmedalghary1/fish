@@ -1,0 +1,37 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load core_tags %}
+{% block title %}الدور والصلاحيات{% endblock %}
+{% block page_title %}{% if object %}تعديل الدور{% else %}إضافة دور{% endif %}{% endblock %}
+{% block breadcrumbs %}
+    <a href="{% url 'admin_panel:dashboard' %}">الأدمن</a>
+    <span>/</span>
+    <a href="{% url 'admin_panel:roles' %}">الأدوار</a>
+    <span>/</span>
+    <span>{% if object %}تعديل{% else %}إضافة{% endif %}</span>
+{% endblock %}
+{% block content %}
+    <div class="card">
+        <form method="post" class="stack-form admin-form-layout">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name|add_class:'form-control' }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.permissions.label }}</label>
+                <div class="permission-grid">
+                    {% for checkbox in form.permissions %}
+                        <label class="permission-chip">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">حفظ الدور</button>
+                <a href="{% url 'admin_panel:roles' %}" class="btn btn-light">رجوع</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

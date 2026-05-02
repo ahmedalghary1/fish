@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}اليومية{% endblock %}
+{% block page_title %}اليومية{% endblock %}
+{% block page_subtitle %}سجل مبسط لكل التعاملات والحركات بدون عرض دائن ومدين{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-5">
+                <input class="form-control" type="text" name="q" value="{{ search_query }}" placeholder="ابحث بالمرجع أو الطرف أو الوصف">
+                <select class="form-control" name="transaction_type">
+                    <option value="">كل الأنواع</option>
+                    <option value="invoice" {% if request.GET.transaction_type == 'invoice' %}selected{% endif %}>الفواتير</option>
+                    <option value="voucher" {% if request.GET.transaction_type == 'voucher' %}selected{% endif %}>السندات</option>
+                    <option value="expense" {% if request.GET.transaction_type == 'expense' %}selected{% endif %}>المصروفات</option>
+                    <option value="baksha" {% if request.GET.transaction_type == 'baksha' %}selected{% endif %}>سندات البكش</option>
+                    <option value="stock" {% if request.GET.transaction_type == 'stock' %}selected{% endif %}>حركات المخزون</option>
+                </select>
+                <input class="form-control" type="date" name="date_from" value="{{ request.GET.date_from }}">
+                <input class="form-control" type="date" name="date_to" value="{{ request.GET.date_to }}">
+                <button class="btn btn-primary" type="submit">تصفية</button>
+            </form>
+            <button class="btn btn-light no-print" type="button" onclick="window.print()">طباعة</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>نوع المعاملة</th>
+                        <th>رقم المرجع</th>
+                        <th>الطرف</th>
+                        <th>الوصف</th>
+                        <th>الكمية</th>
+                        <th>وحدة القياس</th>
+                        <th>المبلغ</th>
+                        <th>العمولة</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                        <tr>
+                            <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.type }}</td>
+                            <td>{{ entry.reference|default:"-" }}</td>
+                            <td>{{ entry.party|default:"-" }}</td>
+                            <td>{{ entry.description|default:"-" }}</td>
+                            <td>{{ entry.quantity|default:"-" }}</td>
+                            <td>{{ entry.unit|default:"-" }}</td>
+                            <td>{{ entry.amount|default:"-" }}</td>
+                            <td>{{ entry.commission|default:"-" }}</td>
+                            <td>{{ entry.notes|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="10"><div class="empty-inline">لا توجد تعاملات ضمن هذه المعايير.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

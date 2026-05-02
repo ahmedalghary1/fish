@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>طباعة الفاتورة {{ invoice.invoice_number }}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+</head>
+<body class="print-body" onload="window.print()">
+    <div class="print-sheet">
+        <div class="print-document">
+            <header class="print-header">
+                <div class="print-branding">
+                    {% if SYSTEM_SETTINGS and SYSTEM_SETTINGS.logo %}
+                        <img class="print-logo" src="{{ SYSTEM_SETTINGS.logo.url }}" alt="{{ APP_DISPLAY_NAME }}">
+                    {% else %}
+                        <div class="print-mark">ف</div>
+                    {% endif %}
+                    <div class="print-title-block">
+                        <h1>فاتورة بيع</h1>
+                        <p>{{ APP_DISPLAY_NAME }}</p>
+                    </div>
+                </div>
+                <div class="print-meta-block">
+                    <p>رقم الفاتورة: {{ invoice.invoice_number }}</p>
+                    <p>التاريخ: {{ invoice.date|date:"Y-m-d" }}</p>
+                    <p>العميل: #{{ invoice.customer_id }} - {{ invoice.customer.name }}</p>
+                    <p>الهاتف: {{ invoice.customer.phone|default:"-" }}</p>
+                </div>
+            </header>
+
+            <section class="print-section">
+                <div class="print-info-grid">
+                    <div class="print-info-card"><span>نوع البيع</span><strong>{{ invoice.get_sale_type_display }}</strong></div>
+                    <div class="print-info-card"><span>أنشئ بواسطة</span><strong>{{ invoice.created_by }}</strong></div>
+                    <div class="print-info-card"><span>المتبقي</span><strong>{{ invoice.remaining }} {{ SYSTEM_SETTINGS.currency|default:"جنيه" }}</strong></div>
+                </div>
+                <div class="print-summary-grid">
+                    <div class="print-summary-card"><span>الإجمالي الفرعي</span><strong>{{ invoice.subtotal }}</strong></div>
+                    <div class="print-summary-card"><span>إجمالي عدد البكش</span><strong>{{ invoice.total_baksha_count }}</strong></div>
+                    <div class="print-summary-card"><span>إجمالي العمولة</span><strong>{{ invoice.total_commission }}</strong></div>
+                    <div class="print-summary-card"><span>الخصم</span><strong>{{ invoice.discount }}</strong></div>
+                    <div class="print-summary-card"><span>الصافي</span><strong>{{ invoice.net_total }}</strong></div>
+                    <div class="print-summary-card"><span>المدفوع</span><strong>{{ invoice.cash_paid }}</strong></div>
+                </div>
+            </section>
+
+            <section class="print-section">
+                <h2>تفاصيل الأصناف</h2>
+                <table class="print-table">
+                    <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الكمية</th><th>وحدة البيع</th><th>عدد البكش</th><th>السعر</th><th>العمولة</th><th>الخصم</th><th>الإجمالي</th></tr></thead>
+                    <tbody>
+                        {% for line in invoice.items.all %}
+                            <tr>
+                                <td>{{ line.item.item_number }}</td>
+                                <td>{{ line.item.name }}</td>
+                                <td>{{ line.qty }}</td>
+                                <td>{{ line.get_sale_unit_display }}</td>
+                                <td>{{ line.baksha_count }}</td>
+                                <td>{{ line.price }}</td>
+                                <td>{{ line.commission_total }}</td>
+                                <td>{{ line.discount }}</td>
+                                <td>{{ line.line_total }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="print-section">
+                <h2>ملاحظات</h2>
+                <div class="print-notes">{{ invoice.notes|default:"لا توجد ملاحظات" }}</div>
+            </section>
+
+            <section class="print-signatures">
+                <div>توقيع المستلم</div>
+                <div>توقيع أمين الصندوق</div>
+                <div>اعتماد الإدارة</div>
+            </section>
+
+            <footer class="print-footer">
+                <p>{{ SYSTEM_SETTINGS.print_footer|default:"تمت الطباعة من النظام المحاسبي" }} - يمكن اختيار Save as PDF من نافذة الطباعة.</p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

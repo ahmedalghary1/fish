@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}تفاصيل الفاتورة{% endblock %}
+{% block page_title %}تفاصيل الفاتورة{% endblock %}
+{% block content %}
+    <div class="card detail-card">
+        <div class="detail-grid detail-grid-3">
+            <div><span>رقم الفاتورة</span><strong>{{ invoice.invoice_number }}</strong></div>
+            <div><span>التاريخ</span><strong>{{ invoice.date|date:"Y-m-d" }}</strong></div>
+            <div><span>رقم العميل</span><strong>{{ invoice.customer_id }}</strong></div>
+            <div><span>العميل</span><strong>{{ invoice.customer.name }}</strong></div>
+            <div><span>هاتف العميل</span><strong>{{ invoice.customer.phone|default:"-" }}</strong></div>
+            <div><span>نوع البيع</span><strong>{{ invoice.get_sale_type_display }}</strong></div>
+            <div><span>الإجمالي الفرعي</span><strong>{{ invoice.subtotal }}</strong></div>
+            <div><span>إجمالي عدد البكش</span><strong>{{ invoice.total_baksha_count }}</strong></div>
+            <div><span>إجمالي العمولة</span><strong>{{ invoice.total_commission }}</strong></div>
+            <div><span>الخصم</span><strong>{{ invoice.discount }}</strong></div>
+            <div><span>الصافي</span><strong>{{ invoice.net_total }}</strong></div>
+            <div><span>المدفوع</span><strong>{{ invoice.cash_paid }}</strong></div>
+            <div><span>المتبقي</span><strong>{{ invoice.remaining }}</strong></div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الكمية</th><th>وحدة البيع</th><th>عدد البكش</th><th>السعر</th><th>الخصم</th><th>العمولة</th><th>الإجمالي</th></tr></thead>
+                <tbody>
+                    {% for line in invoice.items.all %}
+                        <tr>
+                            <td>{{ line.item.item_number }}</td>
+                            <td>{{ line.item.name }}</td>
+                            <td>{{ line.qty }}</td>
+                            <td>{{ line.get_sale_unit_display }}</td>
+                            <td>{{ line.baksha_count }}</td>
+                            <td>{{ line.price }}</td>
+                            <td>{{ line.discount }}</td>
+                            <td>{{ line.commission_total }}</td>
+                            <td>{{ line.line_total }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="inline-actions">
+            <a class="btn btn-primary" href="{% url 'invoices:print' invoice.pk %}">طباعة / استخراج PDF</a>
+            <a class="btn btn-light" href="{% url 'invoices:update' invoice.pk %}">تعديل</a>
+        </div>
+    </div>
+{% endblock %}

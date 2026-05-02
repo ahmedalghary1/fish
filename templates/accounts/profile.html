@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}الملف الشخصي{% endblock %}
+{% block page_title %}الملف الشخصي{% endblock %}
+{% block page_subtitle %}تحديث البيانات الأساسية للمستخدم الحالي{% endblock %}
+{% block content %}
+    <div class="page-section narrow">
+        <div class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>بيانات المستخدم</h2>
+                    <p class="muted-text">اسم المستخدم: {{ request.user.username }} | الدور: {{ request.user.get_role_display }}</p>
+                </div>
+            </div>
+            <form method="post" class="stack-form">
+                {% csrf_token %}
+                {% include 'partials/form_fields.html' with form=form %}
+                <button class="btn btn-primary" type="submit">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

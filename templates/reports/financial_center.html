@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}المركز المالي{% endblock %}
+{% block page_title %}المركز المالي{% endblock %}
+{% block page_subtitle %}ملخص يومي للكميات والمبيعات والمصروفات والعمولات{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-3">
+                <input class="form-control" type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                <button class="btn btn-primary" type="submit">عرض اليوم</button>
+            </form>
+            <button class="btn btn-light no-print" type="button" onclick="window.print()">طباعة</button>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <article class="stat-card accent"><span>إجمالي المبيعات</span><strong>{{ total_sales }}</strong></article>
+        <article class="stat-card"><span>إجمالي الداخل</span><strong>{{ total_incoming }}</strong></article>
+        <article class="stat-card"><span>إجمالي المصروفات</span><strong>{{ total_expenses }}</strong></article>
+        <article class="stat-card"><span>إجمالي العمولات</span><strong>{{ total_commission }}</strong></article>
+        <article class="stat-card accent"><span>صافي الربح</span><strong>{{ net_profit }}</strong></article>
+    </section>
+
+    {% if not cost_is_available %}
+        <div class="alert alert-info">تكلفة الداخل تظهر عندما تحتوي حركة المخزون الواردة على سعر وقيمة. لا يتم استخدام أي سعر من الصنف.</div>
+    {% endif %}
+
+    <div class="card">
+        <div class="section-heading"><h2>الكميات الداخلة خلال اليوم</h2></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>الصنف</th><th>الكمية</th><th>وحدة القياس</th><th>عدد البكش</th><th>السعر</th><th>إجمالي قيمة الدخول</th><th>المرجع</th></tr></thead>
+                <tbody>
+                    {% for row in incoming_rows %}
+                        <tr>
+                            <td>{{ row.item.name }}</td>
+                            <td>{{ row.quantity }}</td>
+                            <td>{{ row.unit }}</td>
+                            <td>{{ row.baksha_count }}</td>
+                            <td>{{ row.price }}</td>
+                            <td>{{ row.total }}</td>
+                            <td>{{ row.reference|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7"><div class="empty-inline">لا توجد كميات داخلة في هذا اليوم.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-heading"><h2>الكميات المباعة خلال اليوم</h2></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>الفاتورة</th><th>الصنف</th><th>الكمية المباعة</th><th>وحدة البيع</th><th>عدد البكش</th><th>سعر البيع</th><th>إجمالي البيع</th><th>عمولة الوحدة</th><th>إجمالي العمولة</th></tr></thead>
+                <tbody>
+                    {% for row in sold_rows %}
+                        <tr>
+                            <td>{{ row.invoice.invoice_number }}</td>
+                            <td>{{ row.item.name }}</td>
+                            <td>{{ row.quantity }}</td>
+                            <td>{{ row.unit }}</td>
+                            <td>{{ row.baksha_count }}</td>
+                            <td>{{ row.price }}</td>
+                            <td>{{ row.total }}</td>
+                            <td>{{ row.commission_per_unit }}</td>
+                            <td>{{ row.commission_total }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="9"><div class="empty-inline">لا توجد مبيعات في هذا اليوم.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-heading"><h2>المصروفات والربحية</h2></div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>رقم السند</th><th>نوع المصروف</th><th>المبلغ</th><th>ملاحظات</th></tr></thead>
+                <tbody>
+                    {% for voucher in expense_vouchers %}
+                        <tr>
+                            <td>{{ voucher.voucher_number }}</td>
+                            <td>{{ voucher.expense_type.name }}</td>
+                            <td>{{ voucher.amount }}</td>
+                            <td>{{ voucher.notes|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4"><div class="empty-inline">لا توجد مصروفات في هذا اليوم.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

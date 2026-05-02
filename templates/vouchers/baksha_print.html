@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>طباعة سند بكش {{ voucher.voucher_number }}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/print.css' %}">
+</head>
+<body class="print-body" onload="window.print()">
+    <div class="print-sheet">
+        <div class="print-document">
+            <header class="print-header">
+                <div class="print-branding">
+                    {% if SYSTEM_SETTINGS and SYSTEM_SETTINGS.logo %}
+                        <img class="print-logo" src="{{ SYSTEM_SETTINGS.logo.url }}" alt="{{ APP_DISPLAY_NAME }}">
+                    {% else %}
+                        <div class="print-mark">ف</div>
+                    {% endif %}
+                    <div class="print-title-block">
+                        <h1>سند بكش</h1>
+                        <p>{{ APP_DISPLAY_NAME }}</p>
+                    </div>
+                </div>
+                <div class="print-meta-block">
+                    <p>رقم السند: {{ voucher.voucher_number }}</p>
+                    <p>التاريخ: {{ voucher.date|date:"Y-m-d" }}</p>
+                    <p>نوع الحركة: {{ voucher.get_movement_type_display }}</p>
+                </div>
+            </header>
+
+            <section class="print-section">
+                <div class="print-info-grid">
+                    <div class="print-info-card"><span>الصنف</span><strong>{{ voucher.item.item_number }} - {{ voucher.item.name }}</strong></div>
+                    <div class="print-info-card"><span>الطرف</span><strong>#{{ voucher.party_identifier }} - {{ voucher.party_name }}</strong></div>
+                    <div class="print-info-card"><span>رقم الهاتف</span><strong>{{ voucher.party_phone|default:"-" }}</strong></div>
+                    <div class="print-info-card"><span>عدد البكش</span><strong>{{ voucher.baksha_count }}</strong></div>
+                    <div class="print-info-card"><span>الكمية بالوئة</span><strong>{{ voucher.waqqa_quantity }}</strong></div>
+                    <div class="print-info-card"><span>أنشئ بواسطة</span><strong>{{ voucher.created_by }}</strong></div>
+                </div>
+            </section>
+
+            <section class="print-section">
+                <h2>ملاحظات</h2>
+                <div class="print-notes">{{ voucher.notes|default:"لا توجد ملاحظات" }}</div>
+            </section>
+
+            <section class="print-signatures">
+                <div>توقيع المستلم</div>
+                <div>توقيع مسؤول المخزون</div>
+                <div>اعتماد الإدارة</div>
+            </section>
+            <footer class="print-footer">
+                <p>يمكن اختيار Save as PDF من نافذة الطباعة لاستخراج الملف.</p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

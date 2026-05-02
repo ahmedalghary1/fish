@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}حركة الصنف{% endblock %}
+{% block page_title %}حركة الصنف - {{ item.name }}{% endblock %}
+{% block content %}
+    <div class="card">
+        <div class="toolbar">
+            <form method="get" class="filters-grid filters-grid-3">
+                <input class="form-control" type="date" name="date_from" value="{{ request.GET.date_from }}">
+                <input class="form-control" type="date" name="date_to" value="{{ request.GET.date_to }}">
+                <button class="btn btn-primary" type="submit">تصفية</button>
+            </form>
+            <button class="btn btn-light no-print" type="button" onclick="window.print()">طباعة</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>وارد بالوئة</th><th>صادر بالوئة</th><th>الرصيد بالوئة</th></tr></thead>
+                <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <td>{{ movement.movement_date|date:"Y-m-d" }}</td>
+                            <td>{{ movement.get_movement_type_display }}</td>
+                            <td>{{ movement.reference|default:"-" }}</td>
+                            <td>{{ movement.quantity_in }}</td>
+                            <td>{{ movement.quantity_out }}</td>
+                            <td>{{ movement.balance_after }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-inline">لا توجد حركات لهذا الصنف.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+{% endblock %}

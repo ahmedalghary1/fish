@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}الموردون{% endblock %}
+{% block page_title %}{% if object %}تعديل مورد{% else %}إضافة مورد{% endif %}{% endblock %}
+{% block content %}
+    <div class="page-section narrow">
+        <div class="card">
+            <form method="post" class="stack-form">
+                {% csrf_token %}
+                {% include 'partials/form_fields.html' with form=form %}
+                <div class="inline-actions">
+                    <button class="btn btn-primary" type="submit">حفظ</button>
+                    <a class="btn btn-light" href="{% url 'suppliers:list' %}">رجوع</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
